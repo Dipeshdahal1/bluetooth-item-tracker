@@ -1,0 +1,24 @@
+[Unit]
+Description=Map and beep page for the tracker
+After=network-online.target docker.service tracker-beep.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/tracker-page/app.py --service ${CREDENTIALS_DIRECTORY}/devices
+LoadCredential=devices:/etc/tracker-page/devices.json
+DynamicUser=yes
+StateDirectory=tracker-page
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+Environment=PYTHONDONTWRITEBYTECODE=1
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
