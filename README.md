@@ -12,14 +12,20 @@ A DIY AirTag-style tracker for my keys, built from an ESP32, a Raspberry Pi and 
 
 ## How it works
 
-```mermaid
-flowchart LR
-    Tag["ESP32 tag"] -- "Bluetooth beacon" --> Phone["Passing iPhone"]
-    Phone -- "encrypted location" --> Apple["Apple Find My"]
-    Apple -- "encrypted reports" --> Pi["Raspberry Pi"]
-    Pi -- "map over Tailscale" --> Me["My phone"]
-    Me -- "Play sound" --> Pi
-    Pi -- "signed Bluetooth command" --> Tag
+```
+ESP32 tag  --Bluetooth beacon-->  Passing iPhone
+                                        |
+                                encrypted location
+                                        v
+                                  Apple Find My
+                                        |
+                                 encrypted reports
+                                        v
+My phone  <--map over Tailscale--  Raspberry Pi
+    |                                   ^  |
+    +----------- Play sound ------------+  |
+                                           |
+ESP32 tag  <--signed Bluetooth command-----+
 ```
 
 1. **Beacon:** the tag broadcasts a public key over Bluetooth.
@@ -50,7 +56,7 @@ For example, 40 ± 20 m and 100 ± 60 m combine to 46 ± 19 m.
 
 **A Kalman filter** ([`kalman.py`](app/kalman.py)) handles a tag that may have moved. The guess gets less certain as time passes, then each new sighting pulls it closer:
 
-$$P \leftarrow P + Q\,\Delta t \qquad K = \frac{P}{P + R} \qquad x \leftarrow x + K(z - x) \qquad P \leftarrow (1 - K)P$$
+$$P \leftarrow P + Q \Delta t \qquad K = \frac{P}{P + R} \qquad x \leftarrow x + K(z - x) \qquad P \leftarrow (1 - K)P$$
 
 The live tracker runs this filter once for east and once for north. With no time between sightings it gives the same answer as weighted least squares, and a test checks that.
 
