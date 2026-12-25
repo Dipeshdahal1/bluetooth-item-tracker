@@ -1,0 +1,10 @@
+# Private: tracking keys, buzzer secret, saved Pi address
+keys/
+.pi-address
+beep_secret
+devices.json
+
+__pycache__/
+.pio/
+sdkconfig.esp32dev
+.venv/
