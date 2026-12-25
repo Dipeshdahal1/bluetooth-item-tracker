@@ -1,0 +1,25 @@
+[Unit]
+Description=Beep button for the tracker tag
+After=bluetooth.service network-online.target
+Wants=bluetooth.service network-online.target
+
+[Service]
+ExecStartPre=+/usr/sbin/rfkill unblock bluetooth
+ExecStart=/usr/bin/python3 /opt/tracker-beep/server.py --secret ${CREDENTIALS_DIRECTORY}/secret
+LoadCredential=secret:/etc/tracker-beep/secret
+User=tracker-beep
+StateDirectory=tracker-beep
+StateDirectoryMode=0700
+# Lets it read signal strength straight from the Bluetooth chip, and nothing else.
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+NoNewPrivileges=yes
+ProtectSystem=strict
+PrivateTmp=yes
+Environment=PYTHONDONTWRITEBYTECODE=1
+ProtectHome=yes
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

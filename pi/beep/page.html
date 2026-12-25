@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find my tag</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f6f5f1; --ink:#1d2521; --soft:#5b665f; --go:#1f6b4a; --go-ink:#fff; --line:#cfd4cd; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151a17; --ink:#e9ede8; --soft:#a3aea6; --go:#6cc79b; --go-ink:#0f1a14; --line:#37413b; } }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--ink); font:17px/1.5 system-ui,sans-serif; }
+  main { width:min(22rem, calc(100vw - 2.5rem)); }
+  h1 { font-size:1.6rem; line-height:1.2; margin:0 0 .4rem; }
+  p { margin:0 0 1.5rem; color:var(--soft); }
+  button { width:100%; font:inherit; font-weight:600; border-radius:.75rem; padding:1.1rem; cursor:pointer; border:1px solid var(--line); background:none; color:var(--ink); }
+  #ring { background:var(--go); color:var(--go-ink); border-color:transparent; font-size:1.25rem; margin-bottom:.75rem; }
+  button:disabled { opacity:.55; cursor:default; }
+  button:focus-visible { outline:3px solid var(--go); outline-offset:3px; }
+  #status { min-height:3.2em; margin:1.25rem 0 0; color:var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tag 1</h1>
+  <p>Works when the tag is within Bluetooth range of the Pi, about 30 feet indoors.</p>
+  <button id="ring">Make it beep</button>
+  <button id="stop">Stop</button>
+  <p id="status" role="status"></p>
+</main>
+<script>
+const say = {
+  idle: () => "",
+  sending: c => c === "stop" ? "Telling the tag to stop…" : "Calling the tag…",
+  heard: c => c === "stop" ? "The tag heard you and stopped." : "The tag heard you. Listen for the beeps.",
+  no_answer: () => "No answer. The tag may be out of range or unplugged. Try again closer to the Pi.",
+};
+const status = document.getElementById("status"), ring = document.getElementById("ring"), stop = document.getElementById("stop");
+let timer;
+function show(s) {
+  status.textContent = s.state === "problem" ? s.detail : say[s.state](s.command);
+  ring.disabled = s.state === "sending" && s.command === "ring";
+  clearTimeout(timer);
+  if (s.state !== "idle" && s.state !== "no_answer") timer = setTimeout(refresh, 700);
+}
+async function call(path, options) {
+  try { show(await (await fetch(path, options)).json()); }
+  catch { ring.disabled = false; status.textContent = "Can't reach the Pi. Check that it's plugged in."; }
+}
+const refresh = () => call("/status");
+ring.onclick = () => call("/ring", { method: "POST", headers: { "X-Tracker": "1" } });
+stop.onclick = () => call("/stop", { method: "POST", headers: { "X-Tracker": "1" } });
+refresh();
+</script>
+</body>
+</html>
